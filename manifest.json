@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "KOMplete",
+  "version": "1.0",
+  "content_scripts": [
+    {
+      "matches": ["https://komeco.xcontactcenter.com.br/*"],
+      "js": ["content.js"],
+      "css": ["style.css"]
+    }
+  ]
+}

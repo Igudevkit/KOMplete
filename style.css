@@ -1,0 +1,54 @@
+#atalhos-modal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.55);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:999999;
+}
+
+#atalhos-box{
+    width:420px;
+    max-width:90%;
+    background:#1f1f1f;
+    color:#fff;
+    border-radius:12px;
+    padding:20px;
+    font-family:Arial, sans-serif;
+    box-shadow:0 10px 30px rgba(0,0,0,.5);
+}
+
+#atalhos-box h2{
+    margin-top:0;
+}
+
+#atalhos-box ul{
+    margin:15px 0;
+    padding-left:20px;
+}
+
+#atalhos-box li{
+    margin:8px 0;
+}
+
+#atalhos-box hr{
+    border:none;
+    border-top:1px solid #444;
+    margin:20px 0;
+}
+
+#fecharAtalhos{
+    width:100%;
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    background:#ff6a00;
+    color:#fff;
+    cursor:pointer;
+    font-size:15px;
+}
+
+#fecharAtalhos:hover{
+    background:#ff7d26;
+}
