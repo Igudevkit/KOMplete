@@ -2,11 +2,15 @@ const atalhos = {
     "#agra": "A Komeco agradece pelo contato e tenha uma ótima semana! Se precisar estaremos à disposição.",
     "#bdia": "Bom dia! Como posso ajudar?",
     "#btar": "Boa tarde! Como posso ajudar?",
-    "#cola": "Olá, Cliente! Tudo bem? Meu nome é Igor Silva, e vou dar continuidade ao seu atendimento a partir de agora.",
-    "#cpro": "Recebi a informação que você esta com dificuldades em relação a ERRO. Poderia me informar melhor sobre o que esta acontecendo?",
+    "#cola": "Olá, Cliente! Tudo bem? Meu nome é ####, e vou dar continuidade ao seu atendimento a partir de agora.",
+    "#cpro": "Recebi a informação que você esta com dificuldades em relação a ####. Poderia me informar melhor sobre o que esta acontecendo?",
     "#algo": "Há algo mais que eu possa te ajudar?",
     "#semc": "Por falta de comunicação estamos encerrando o atendimento. Caso precise de algo, é só entrar em contato novamente.",
-
+    "#almo": "Estamos inciando o nosso horário de almoço, mas assim que possível retornaremos o seu atendimento.",
+    "#nuos": "Poderia me informar o número da OS para que eu possa verificar melhor a situação?",
+    "#nser": "Poderia me informar o número de série do equipamento?",
+    "nnfe": "Poderia me enviar a nota fiscal?",
+    "#fime": "Estamos finalizando o nosso período de atendimento. Continuaremos amanhã a partir das 08:00.",
 };
 
 function abrirAjuda() {
@@ -29,7 +33,7 @@ function abrirAjuda() {
 
             <h2>Atalhos disponíveis</h2>
 
-            <ul>
+            <ul id="atalhos-lista">
                 ${lista}
             </ul>
 

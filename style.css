@@ -1,54 +1,112 @@
-#atalhos-modal{
-    position:fixed;
-    inset:0;
-    background:rgba(0,0,0,.55);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    z-index:999999;
+#atalhos-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 999999;
 }
 
-#atalhos-box{
-    width:420px;
-    max-width:90%;
-    background:#1f1f1f;
-    color:#fff;
-    border-radius:12px;
-    padding:20px;
-    font-family:Arial, sans-serif;
-    box-shadow:0 10px 30px rgba(0,0,0,.5);
+
+/* Container principal */
+#atalhos-box {
+    width: 420px;
+    max-width: 90%;
+    max-height: 80vh;
+
+    background: #1f1f1f;
+    color: #fff;
+    border-radius: 12px;
+    padding: 20px;
+
+    font-family: Arial, sans-serif;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
 }
 
-#atalhos-box h2{
-    margin-top:0;
+
+/* Título */
+#atalhos-box h2 {
+    margin-top: 0;
+    margin-bottom: 10px;
 }
 
-#atalhos-box ul{
-    margin:15px 0;
-    padding-left:20px;
+
+/* Lista de atalhos */
+#atalhos-box ul {
+    margin: 15px 0;
+    padding-left: 20px;
+
+    max-height: 50vh;
+    overflow-y: auto;
+
+    padding-right: 10px;
 }
 
-#atalhos-box li{
-    margin:8px 0;
+
+/* Itens da lista */
+#atalhos-box li {
+    margin: 8px 0;
+    line-height: 1.4;
 }
 
-#atalhos-box hr{
-    border:none;
-    border-top:1px solid #444;
-    margin:20px 0;
+
+/* Barra de rolagem */
+#atalhos-box ul::-webkit-scrollbar {
+    width: 8px;
 }
 
-#fecharAtalhos{
-    width:100%;
-    padding:10px;
-    border:none;
-    border-radius:8px;
-    background:#ff6a00;
-    color:#fff;
-    cursor:pointer;
-    font-size:15px;
+#atalhos-box ul::-webkit-scrollbar-track {
+    background: #151515;
+    border-radius: 10px;
 }
 
-#fecharAtalhos:hover{
-    background:#ff7d26;
+#atalhos-box ul::-webkit-scrollbar-thumb {
+    background: #555;
+    border-radius: 10px;
+}
+
+#atalhos-box ul::-webkit-scrollbar-thumb:hover {
+    background: #777;
+}
+
+
+/* Separadores */
+#atalhos-box hr {
+    border: none;
+    border-top: 1px solid #444;
+    margin: 20px 0;
+}
+
+
+/* Texto inferior */
+#atalhos-box p {
+    line-height: 1.4;
+    margin-bottom: 15px;
+}
+
+
+/* Botão fechar */
+#fecharAtalhos {
+    width: 100%;
+    padding: 10px;
+
+    border: none;
+    border-radius: 8px;
+
+    background: #ff6a00;
+    color: #fff;
+
+    cursor: pointer;
+    font-size: 15px;
+}
+
+
+#fecharAtalhos:hover {
+    background: #ff7d26;
 }
