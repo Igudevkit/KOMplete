@@ -1,3 +1,7 @@
+// ======================================================
+// ATALHOS PADRÃO DA EXTENSÃO
+// ======================================================
+
 const atalhos = {
     "#agra": "A Komeco agradece pelo contato e tenha uma ótima semana! Se precisar estaremos à disposição.",
     "#bdia": "Bom dia! Como posso ajudar?",
@@ -10,56 +14,489 @@ const atalhos = {
     "#nuos": "Poderia me informar o número da OS para que eu possa verificar melhor a situação?",
     "#nser": "Poderia me informar o número de série do equipamento?",
     "nnfe": "Poderia me enviar a nota fiscal?",
-    "#fime": "Estamos finalizando o nosso período de atendimento. Continuaremos amanhã a partir das 08:00.",
+    "#fime": "Estamos finalizando o nosso período de atendimento. Continuaremos amanhã a partir das 08:00."
 };
 
-function abrirAjuda() {
+
+// ======================================================
+// BUSCAR ATALHOS CRIADOS PELO USUÁRIO
+// ======================================================
+
+async function obterAtalhosUsuario() {
+
+    const resultado = await chrome.storage.local.get("atalhosUsuario");
+
+    return resultado.atalhosUsuario || {};
+}
+
+
+// ======================================================
+// SALVAR ATALHOS DO USUÁRIO
+// ======================================================
+
+async function salvarAtalhosUsuario(novosAtalhos) {
+
+    await chrome.storage.local.set({
+        atalhosUsuario: novosAtalhos
+    });
+}
+
+
+// ======================================================
+// CRIAR ITEM DA LISTA
+// ======================================================
+
+function criarItemAtalho(chave, resposta, usuario = false) {
+
+    const li = document.createElement("li");
+
+    const conteudo = document.createElement("div");
+    conteudo.className = "atalho-conteudo";
+
+    const gatilho = document.createElement("b");
+    gatilho.textContent = chave;
+
+    const separador = document.createTextNode(" → ");
+
+    const texto = document.createElement("span");
+    texto.textContent = resposta;
+
+    conteudo.appendChild(gatilho);
+    conteudo.appendChild(separador);
+    conteudo.appendChild(texto);
+
+    li.appendChild(conteudo);
+
+    if (usuario) {
+
+        const botaoExcluir = document.createElement("button");
+
+        botaoExcluir.className = "excluir-atalho";
+        botaoExcluir.textContent = "Excluir";
+
+        botaoExcluir.onclick = async () => {
+
+            const confirmar = confirm(
+                `Deseja excluir o atalho ${chave}?`
+            );
+
+            if (!confirmar)
+                return;
+
+            const atalhosUsuario = await obterAtalhosUsuario();
+
+            delete atalhosUsuario[chave];
+
+            await salvarAtalhosUsuario(atalhosUsuario);
+
+            li.remove();
+        };
+
+        li.appendChild(botaoExcluir);
+    }
+
+    return li;
+}
+
+
+// ======================================================
+// ABRIR JANELA DE AJUDA
+// ======================================================
+
+async function abrirAjuda() {
 
     if (document.querySelector("#atalhos-modal"))
         return;
 
-    let lista = "";
-
-    for (const chave in atalhos) {
-        lista += `<li><b>${chave}</b> → ${atalhos[chave]}</li>`;
-    }
+    const atalhosUsuario = await obterAtalhosUsuario();
 
     const modal = document.createElement("div");
 
     modal.id = "atalhos-modal";
 
-    modal.innerHTML = `
-        <div id="atalhos-box">
+    const box = document.createElement("div");
 
-            <h2>Atalhos disponíveis</h2>
+    box.id = "atalhos-box";
 
-            <ul id="atalhos-lista">
-                ${lista}
-            </ul>
+    // --------------------------------------------------
+    // TÍTULO
+    // --------------------------------------------------
 
-            <hr>
-            <hr>
+    const titulo = document.createElement("h2");
 
-            <p>
-                Para adicionar novos atalhos entre em contato com
-                <b>Igor Rodrigues da Silva</b>.
-            </p>
+    titulo.textContent = "Atalhos disponíveis";
 
-            <button id="fecharAtalhos">
-                Fechar
-            </button>
+    box.appendChild(titulo);
 
-        </div>
-    `;
+
+    // --------------------------------------------------
+    // ATALHOS PADRÃO
+    // --------------------------------------------------
+
+    const tituloPadrao = document.createElement("h3");
+
+    tituloPadrao.textContent = "Atalhos padrão";
+
+    box.appendChild(tituloPadrao);
+
+    const listaPadrao = document.createElement("ul");
+
+    listaPadrao.id = "atalhos-lista";
+
+    for (const chave in atalhos) {
+
+        const item = criarItemAtalho(
+            chave,
+            atalhos[chave],
+            false
+        );
+
+        listaPadrao.appendChild(item);
+    }
+
+    box.appendChild(listaPadrao);
+
+
+    // --------------------------------------------------
+    // ATALHOS DO USUÁRIO
+    // --------------------------------------------------
+
+    const tituloUsuario = document.createElement("h3");
+
+    tituloUsuario.textContent = "Meus atalhos";
+
+    box.appendChild(tituloUsuario);
+
+    const listaUsuario = document.createElement("ul");
+
+    listaUsuario.id = "atalhos-usuario-lista";
+
+    const chavesUsuario = Object.keys(atalhosUsuario);
+
+    if (chavesUsuario.length === 0) {
+
+        const vazio = document.createElement("li");
+
+        vazio.className = "atalhos-vazio";
+
+        vazio.textContent = "Nenhum atalho personalizado criado.";
+
+        listaUsuario.appendChild(vazio);
+
+    } else {
+
+        for (const chave of chavesUsuario) {
+
+            const item = criarItemAtalho(
+                chave,
+                atalhosUsuario[chave],
+                true
+            );
+
+            listaUsuario.appendChild(item);
+        }
+    }
+
+    box.appendChild(listaUsuario);
+
+
+    // --------------------------------------------------
+    // ÁREA DE BOTÕES
+    // --------------------------------------------------
+
+    const botoes = document.createElement("div");
+
+    botoes.id = "atalhos-botoes";
+
+
+    // BOTÃO ADICIONAR
+
+    const adicionar = document.createElement("button");
+
+    adicionar.id = "adicionarAtalho";
+
+    adicionar.textContent = "Adicionar atalho";
+
+    adicionar.onclick = () => {
+
+        modal.remove();
+
+        abrirAdicionarAtalho();
+    };
+
+    botoes.appendChild(adicionar);
+
+
+    // BOTÃO FECHAR
+
+    const fechar = document.createElement("button");
+
+    fechar.id = "fecharAtalhos";
+
+    fechar.textContent = "Fechar";
+
+    fechar.onclick = () => modal.remove();
+
+    botoes.appendChild(fechar);
+
+
+    box.appendChild(botoes);
+
+    modal.appendChild(box);
+
+    document.body.appendChild(modal);
+}
+
+
+// ======================================================
+// ABRIR JANELA PARA ADICIONAR ATALHO
+// ======================================================
+
+async function abrirAdicionarAtalho() {
+
+    if (document.querySelector("#adicionar-modal"))
+        return;
+
+    const modal = document.createElement("div");
+
+    modal.id = "adicionar-modal";
+
+
+    const box = document.createElement("div");
+
+    box.id = "adicionar-box";
+
+
+    // --------------------------------------------------
+    // TÍTULO
+    // --------------------------------------------------
+
+    const titulo = document.createElement("h2");
+
+    titulo.textContent = "Novo atalho";
+
+    box.appendChild(titulo);
+
+
+    // --------------------------------------------------
+    // CAMPO DO ATALHO
+    // --------------------------------------------------
+
+    const labelAtalho = document.createElement("label");
+
+    labelAtalho.textContent = "Atalho";
+
+    labelAtalho.setAttribute(
+        "for",
+        "novo-atalho"
+    );
+
+    box.appendChild(labelAtalho);
+
+
+    const inputAtalho = document.createElement("input");
+
+    inputAtalho.id = "novo-atalho";
+
+    inputAtalho.type = "text";
+
+    inputAtalho.placeholder = "#exemplo";
+
+    box.appendChild(inputAtalho);
+
+
+    // --------------------------------------------------
+    // CAMPO DA RESPOSTA
+    // --------------------------------------------------
+
+    const labelResposta = document.createElement("label");
+
+    labelResposta.textContent = "Resposta";
+
+    labelResposta.setAttribute(
+        "for",
+        "nova-resposta"
+    );
+
+    box.appendChild(labelResposta);
+
+
+    const textareaResposta = document.createElement("textarea");
+
+    textareaResposta.id = "nova-resposta";
+
+    textareaResposta.placeholder =
+        "Digite a resposta pronta...";
+
+    box.appendChild(textareaResposta);
+
+
+    // --------------------------------------------------
+    // MENSAGEM DE ERRO
+    // --------------------------------------------------
+
+    const erro = document.createElement("p");
+
+    erro.id = "atalho-erro";
+
+    box.appendChild(erro);
+
+
+    // --------------------------------------------------
+    // BOTÕES
+    // --------------------------------------------------
+
+    const botoes = document.createElement("div");
+
+    botoes.id = "adicionar-botoes";
+
+
+    const cancelar = document.createElement("button");
+
+    cancelar.id = "cancelarAtalho";
+
+    cancelar.textContent = "Cancelar";
+
+    cancelar.onclick = () => {
+
+        modal.remove();
+
+        abrirAjuda();
+    };
+
+    botoes.appendChild(cancelar);
+
+
+    const salvar = document.createElement("button");
+
+    salvar.id = "salvarAtalho";
+
+    salvar.textContent = "Salvar";
+
+    salvar.onclick = async () => {
+
+        let chave = inputAtalho.value.trim();
+
+        const resposta = textareaResposta.value.trim();
+
+
+        // ----------------------------------------------
+        // VALIDAR ATALHO
+        // ----------------------------------------------
+
+        if (!chave) {
+
+            erro.textContent =
+                "Digite um atalho.";
+
+            return;
+        }
+
+
+        // Adiciona # automaticamente
+
+        if (!chave.startsWith("#")) {
+
+            chave = "#" + chave;
+        }
+
+
+        // ----------------------------------------------
+        // VALIDAR RESPOSTA
+        // ----------------------------------------------
+
+        if (!resposta) {
+
+            erro.textContent =
+                "Digite uma resposta.";
+
+            return;
+        }
+
+
+        // ----------------------------------------------
+        // VERIFICAR SE É ATALHO PADRÃO
+        // ----------------------------------------------
+
+        if (Object.prototype.hasOwnProperty.call(
+            atalhos,
+            chave
+        )) {
+
+            erro.textContent =
+                "Esse atalho já pertence à extensão.";
+
+            return;
+        }
+
+
+        // ----------------------------------------------
+        // BUSCAR ATALHOS EXISTENTES
+        // ----------------------------------------------
+
+        const atalhosUsuario =
+            await obterAtalhosUsuario();
+
+
+        // ----------------------------------------------
+        // VERIFICAR DUPLICIDADE
+        // ----------------------------------------------
+
+        if (
+            Object.prototype.hasOwnProperty.call(
+                atalhosUsuario,
+                chave
+            )
+        ) {
+
+            erro.textContent =
+                "Você já possui um atalho com esse nome.";
+
+            return;
+        }
+
+
+        // ----------------------------------------------
+        // SALVAR
+        // ----------------------------------------------
+
+        atalhosUsuario[chave] = resposta;
+
+        await salvarAtalhosUsuario(
+            atalhosUsuario
+        );
+
+
+        // ----------------------------------------------
+        // FECHAR E ABRIR AJUDA NOVAMENTE
+        // ----------------------------------------------
+
+        modal.remove();
+
+        abrirAjuda();
+    };
+
+    botoes.appendChild(salvar);
+
+
+    box.appendChild(botoes);
+
+    modal.appendChild(box);
 
     document.body.appendChild(modal);
 
-    document
-        .querySelector("#fecharAtalhos")
-        .onclick = () => modal.remove();
+
+    // Coloca o cursor no campo
+
+    inputAtalho.focus();
 }
 
-document.addEventListener("input", (e) => {
+
+// ======================================================
+// DETECTAR OS ATALHOS DIGITADOS
+// ======================================================
+
+document.addEventListener("input", async (e) => {
 
     const campo = e.target;
 
@@ -68,44 +505,130 @@ document.addEventListener("input", (e) => {
 
     let texto = campo.innerText;
 
-    // Abre a ajuda
+
+    // ==================================================
+    // #HELP
+    // ==================================================
+
     if (texto.trim().endsWith("#help")) {
 
         campo.innerText = "";
 
-        campo.dispatchEvent(new Event("input", {
-            bubbles: true
-        }));
+        campo.dispatchEvent(
+            new Event("input", {
+                bubbles: true
+            })
+        );
 
         abrirAjuda();
 
         return;
     }
 
-    // Procura os atalhos
-    for (const [gatilho, resposta] of Object.entries(atalhos)) {
+
+    // ==================================================
+    // #ADD
+    // ==================================================
+
+    if (texto.trim().endsWith("#add")) {
+
+        campo.innerText = "";
+
+        campo.dispatchEvent(
+            new Event("input", {
+                bubbles: true
+            })
+        );
+
+        abrirAdicionarAtalho();
+
+        return;
+    }
+
+
+    // ==================================================
+    // ATALHOS PADRÃO
+    // ==================================================
+
+    for (
+        const [gatilho, resposta]
+        of Object.entries(atalhos)
+    ) {
 
         if (texto.endsWith(gatilho)) {
 
-            campo.innerText = texto.replace(gatilho, resposta);
+            campo.innerText =
+                texto.substring(
+                    0,
+                    texto.length - gatilho.length
+                ) + resposta;
 
-            // Move o cursor para o final
-            const range = document.createRange();
-            const sel = window.getSelection();
 
-            range.selectNodeContents(campo);
-            range.collapse(false);
+            moverCursorParaFinal(campo);
 
-            sel.removeAllRanges();
-            sel.addRange(range);
+            campo.dispatchEvent(
+                new Event("input", {
+                    bubbles: true
+                })
+            );
 
-            // Atualiza React/contenteditable
-            campo.dispatchEvent(new Event("input", {
-                bubbles: true
-            }));
+            return;
+        }
+    }
+
+
+    // ==================================================
+    // ATALHOS DO USUÁRIO
+    // ==================================================
+
+    const atalhosUsuario =
+        await obterAtalhosUsuario();
+
+
+    for (
+        const [gatilho, resposta]
+        of Object.entries(atalhosUsuario)
+    ) {
+
+        if (texto.endsWith(gatilho)) {
+
+            campo.innerText =
+                texto.substring(
+                    0,
+                    texto.length - gatilho.length
+                ) + resposta;
+
+
+            moverCursorParaFinal(campo);
+
+            campo.dispatchEvent(
+                new Event("input", {
+                    bubbles: true
+                })
+            );
 
             return;
         }
     }
 
 });
+
+
+// ======================================================
+// MOVER CURSOR PARA O FINAL
+// ======================================================
+
+function moverCursorParaFinal(campo) {
+
+    const range = document.createRange();
+
+    const sel = window.getSelection();
+
+    range.selectNodeContents(campo);
+
+    range.collapse(false);
+
+    sel.removeAllRanges();
+
+    sel.addRange(range);
+}
