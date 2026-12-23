@@ -13,6 +13,8 @@
     justify-content: center;
 
     z-index: 999999;
+    padding: 16px;
+    box-sizing: border-box;
 }
 
 
@@ -21,16 +23,17 @@
    ====================================================== */
 
 #atalhos-box {
-    width: 500px;
-    max-width: 90%;
-    max-height: 80vh;
+    width: min(680px, 100%);
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    min-height: 0;
 
     background: #1f1f1f;
     color: #fff;
 
     border-radius: 12px;
 
-    padding: 20px;
+    padding: clamp(14px, 3vw, 22px);
 
     font-family: Arial, sans-serif;
 
@@ -67,9 +70,11 @@
 
 #atalhos-box ul {
     margin: 8px 0;
-    padding-left: 20px;
+    padding: 0 6px 0 0;
 
-    max-height: 25vh;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
 
     overflow-y: auto;
 
@@ -82,9 +87,12 @@
    ====================================================== */
 
 #atalhos-box li {
-    margin: 8px 0;
-
-    line-height: 1.4;
+    margin: 0 0 7px;
+    padding: 9px 10px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    background: #292929;
+    border-radius: 7px;
 }
 
 
@@ -119,15 +127,30 @@
 
     gap: 10px;
 
-    padding: 8px;
-
-    background: #292929;
-
-    border-radius: 7px;
 }
 
 #atalhos-usuario-lista .atalho-conteudo {
     flex: 1;
+}
+
+.atalho-acoes {
+    display: flex;
+    flex-shrink: 0;
+    gap: 5px;
+}
+
+.editar-atalho {
+    border: none;
+    border-radius: 6px;
+    padding: 6px 9px;
+    background: #3b6e9e;
+    color: #fff;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.editar-atalho:hover {
+    background: #4b83b7;
 }
 
 
@@ -183,6 +206,7 @@
     gap: 10px;
 
     margin-top: 15px;
+    flex-shrink: 0;
 }
 
 
@@ -269,6 +293,8 @@
     justify-content: center;
 
     z-index: 1000000;
+    padding: 16px;
+    box-sizing: border-box;
 }
 
 
@@ -277,8 +303,10 @@
    ====================================================== */
 
 #adicionar-box {
-    width: 420px;
-    max-width: 90%;
+    width: min(480px, 100%);
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
 
     background: #1f1f1f;
 
@@ -286,7 +314,7 @@
 
     border-radius: 12px;
 
-    padding: 20px;
+    padding: clamp(14px, 3vw, 22px);
 
     font-family: Arial, sans-serif;
 
@@ -439,4 +467,51 @@
 
 #salvarAtalho:hover {
     background: #ff7d26;
+}
+
+@media (max-width: 520px) {
+    #atalhos-modal,
+    #adicionar-modal {
+        padding: 8px;
+    }
+
+    #atalhos-box,
+    #adicionar-box {
+        max-height: calc(100vh - 16px);
+        max-height: calc(100dvh - 16px);
+        border-radius: 10px;
+    }
+
+    #atalhos-box h2 {
+        font-size: 19px;
+        margin-bottom: 8px;
+    }
+
+    #atalhos-box h3 {
+        margin-top: 8px;
+    }
+
+    #atalhos-box li {
+        padding: 8px;
+    }
+
+    #atalhos-usuario-lista li {
+        gap: 7px;
+        flex-wrap: wrap;
+    }
+
+    .atalho-acoes {
+        margin-left: auto;
+    }
+
+    #atalhos-botoes,
+    #adicionar-botoes {
+        gap: 7px;
+    }
+
+    #atalhos-botoes button,
+    #adicionar-botoes button {
+        padding: 9px 7px;
+        font-size: 14px;
+    }
 }

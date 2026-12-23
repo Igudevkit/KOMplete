@@ -41,6 +41,21 @@ async function salvarAtalhosUsuario(novosAtalhos) {
     });
 }
 
+function obterNomeCliente() {
+    const elementos = document.querySelectorAll(".text-lg.font-semibold");
+    for (const elemento of elementos) {
+        const nome = elemento.textContent.trim();
+        if (nome && nome.toLowerCase() !== "o nome do cliente fica aqui-") {
+            return nome;
+        }
+    }
+    return "Cliente";
+}
+
+function personalizarResposta(resposta) {
+    return resposta.replace(/\bcliente\b/gi, obterNomeCliente());
+}
+
 
 // ======================================================
 // CRIAR ITEM DA LISTA
@@ -69,6 +84,18 @@ function criarItemAtalho(chave, resposta, usuario = false) {
 
     if (usuario) {
 
+        const botoes = document.createElement("div");
+        botoes.className = "atalho-acoes";
+
+        const botaoEditar = document.createElement("button");
+        botaoEditar.className = "editar-atalho";
+        botaoEditar.textContent = "Editar";
+        botaoEditar.onclick = () => {
+            document.querySelector("#atalhos-modal")?.remove();
+            abrirAdicionarAtalho({ chave, resposta });
+        };
+        botoes.appendChild(botaoEditar);
+
         const botaoExcluir = document.createElement("button");
 
         botaoExcluir.className = "excluir-atalho";
@@ -92,7 +119,8 @@ function criarItemAtalho(chave, resposta, usuario = false) {
             li.remove();
         };
 
-        li.appendChild(botaoExcluir);
+        botoes.appendChild(botaoExcluir);
+        li.appendChild(botoes);
     }
 
     return li;
@@ -130,40 +158,12 @@ async function abrirAjuda() {
 
 
     // --------------------------------------------------
-    // ATALHOS PADRÃO
-    // --------------------------------------------------
-
-    const tituloPadrao = document.createElement("h3");
-
-    tituloPadrao.textContent = "Atalhos padrão";
-
-    box.appendChild(tituloPadrao);
-
-    const listaPadrao = document.createElement("ul");
-
-    listaPadrao.id = "atalhos-lista";
-
-    for (const chave in atalhos) {
-
-        const item = criarItemAtalho(
-            chave,
-            atalhos[chave],
-            false
-        );
-
-        listaPadrao.appendChild(item);
-    }
-
-    box.appendChild(listaPadrao);
-
-
-    // --------------------------------------------------
-    // ATALHOS DO USUÁRIO
+    // TODOS OS ATALHOS
     // --------------------------------------------------
 
     const tituloUsuario = document.createElement("h3");
 
-    tituloUsuario.textContent = "Meus atalhos";
+    tituloUsuario.textContent = "Atalhos disponíveis";
 
     box.appendChild(tituloUsuario);
 
@@ -171,9 +171,15 @@ async function abrirAjuda() {
 
     listaUsuario.id = "atalhos-usuario-lista";
 
+    for (const chave in atalhos) {
+        listaUsuario.appendChild(
+            criarItemAtalho(chave, atalhos[chave], false)
+        );
+    }
+
     const chavesUsuario = Object.keys(atalhosUsuario);
 
-    if (chavesUsuario.length === 0) {
+    if (chavesUsuario.length === 0 && Object.keys(atalhos).length === 0) {
 
         const vazio = document.createElement("li");
 
@@ -184,7 +190,6 @@ async function abrirAjuda() {
         listaUsuario.appendChild(vazio);
 
     } else {
-
         for (const chave of chavesUsuario) {
 
             const item = criarItemAtalho(
@@ -252,7 +257,7 @@ async function abrirAjuda() {
 // ABRIR JANELA PARA ADICIONAR ATALHO
 // ======================================================
 
-async function abrirAdicionarAtalho() {
+async function abrirAdicionarAtalho(atalhoExistente = null) {
 
     if (document.querySelector("#adicionar-modal"))
         return;
@@ -273,7 +278,7 @@ async function abrirAdicionarAtalho() {
 
     const titulo = document.createElement("h2");
 
-    titulo.textContent = "Novo atalho";
+    titulo.textContent = atalhoExistente ? "Editar atalho" : "Novo atalho";
 
     box.appendChild(titulo);
 
@@ -301,6 +306,7 @@ async function abrirAdicionarAtalho() {
     inputAtalho.type = "text";
 
     inputAtalho.placeholder = "#exemplo";
+    if (atalhoExistente) inputAtalho.value = atalhoExistente.chave;
 
     box.appendChild(inputAtalho);
 
@@ -327,6 +333,7 @@ async function abrirAdicionarAtalho() {
 
     textareaResposta.placeholder =
         "Digite a resposta pronta...";
+    if (atalhoExistente) textareaResposta.value = atalhoExistente.resposta;
 
     box.appendChild(textareaResposta);
 
@@ -446,7 +453,7 @@ async function abrirAdicionarAtalho() {
             Object.prototype.hasOwnProperty.call(
                 atalhosUsuario,
                 chave
-            )
+            ) && chave !== atalhoExistente?.chave
         ) {
 
             erro.textContent =
@@ -460,6 +467,9 @@ async function abrirAdicionarAtalho() {
         // SALVAR
         // ----------------------------------------------
 
+        if (atalhoExistente && chave !== atalhoExistente.chave) {
+            delete atalhosUsuario[atalhoExistente.chave];
+        }
         atalhosUsuario[chave] = resposta;
 
         await salvarAtalhosUsuario(
@@ -561,7 +571,7 @@ document.addEventListener("input", async (e) => {
                 texto.substring(
                     0,
                     texto.length - gatilho.length
-                ) + resposta;
+                ) + personalizarResposta(resposta);
 
 
             moverCursorParaFinal(campo);
@@ -596,7 +606,7 @@ document.addEventListener("input", async (e) => {
                 texto.substring(
                     0,
                     texto.length - gatilho.length
-                ) + resposta;
+                ) + personalizarResposta(resposta);
 
 
             moverCursorParaFinal(campo);
